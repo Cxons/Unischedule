@@ -11,13 +11,14 @@ import {
   Calendar,
   Grid3X3,
   MapPin,
+  MapPinned,
+  GraduationCap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export function HodSidebar() {
-  const location = useLocation();
-  const pathname = location.pathname;
+  const { pathname } = useLocation();
 
   const menuItems = [
     {
@@ -35,8 +36,20 @@ export function HodSidebar() {
     {
       icon: MapPin,
       label: "Create Venue",
-      href: "/hod/venue",
+      href: "/hod/create/venue",
       description: "Setup new venue",
+    },
+    {
+      icon: MapPinned,
+      label: "Course Venues",
+      href: "/hod/set/coursevenues",
+      description: "Assign venues to courses",
+    },
+    {
+      icon: GraduationCap,
+      label: "Cohort Courses",
+      href: "/hod/set/cohortcourses",
+      description: "Assign courses to cohorts",
     },
     {
       icon: CheckCircle,

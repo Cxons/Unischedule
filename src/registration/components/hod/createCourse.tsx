@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api/client";
+import { api_base_url } from "@/lib/constants/constant";
 
 interface CourseFormData {
   courseCode: string;
@@ -30,10 +31,15 @@ interface CourseFormData {
 }
 
 interface Lecturer {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
+  LecturerId: string;
+  LecturerFirstName: string;
+  LecturerLastName: string;
+  LecturerMiddleName: string;
+  LecturerEmail: string;
+  LecturerProfilePic: string;
+  WaitId: string;
+  AdditionalMessage: string;
+  Approved: boolean;
 }
 
 export function CreateCourseForm() {
@@ -42,7 +48,7 @@ export function CreateCourseForm() {
     courseCode: "",
     courseTitle: "",
     courseCreditUnit: 3,
-    courseDuration: 60,
+    courseDuration: 1,
     departmentId: "",
     universityId: "",
     lecturerId: "",
@@ -72,16 +78,29 @@ export function CreateCourseForm() {
   // Fetch approved lecturers
   const { data: lecturers = [], isLoading: loadingLecturers } = useQuery({
     queryKey: ["approved-lecturers", formData.departmentId],
-    queryFn: () =>
-      apiClient.get<Lecturer[]>(
-        `/api/v1/lecturers/approved?departmentId=${formData.departmentId}`
-      ),
+    queryFn: async () => {
+      try {
+        const res = await apiClient.get<{
+          Message: string;
+          Data: Lecturer[];
+          StatusCode: number;
+          StatusCodeMessage: string;
+        }>(
+          `${api_base_url}/api/v1/university/department/lecturers?deptId=${formData.departmentId}`
+        );
+        return res.Data || [];
+      } catch {
+        toast.error("Failed to load lecturers");
+        return [];
+      }
+    },
     enabled: !!formData.departmentId,
   });
 
   const createCourseMutation = useMutation({
     mutationFn: async (data: CourseFormData) => {
-      return apiClient.post("/api/v1/course/create", data);
+      console.log("course form data", data);
+      return apiClient.post(`${api_base_url}/api/v1/course/create`, data);
     },
     onSuccess: () => {
       toast.success("Course created successfully!");
@@ -90,7 +109,7 @@ export function CreateCourseForm() {
         courseCode: "",
         courseTitle: "",
         courseCreditUnit: 3,
-        courseDuration: 60,
+        courseDuration: 1,
         departmentId: prev.departmentId,
         universityId: prev.universityId,
         lecturerId: "",
@@ -152,7 +171,13 @@ export function CreateCourseForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isStep1Valid() && isStep2Valid() && isStep3Valid()) {
-      createCourseMutation.mutate(formData);
+      // Transform level before sending: 100 -> 1, 200 -> 2, etc.
+      const transformedData = {
+        ...formData,
+        level: formData.level / 100, // This converts 100 to 1, 200 to 2, etc.
+      };
+
+      createCourseMutation.mutate(transformedData);
     } else {
       toast.error("Please fill all required fields");
     }
@@ -325,7 +350,7 @@ export function CreateCourseForm() {
                 {/* Course Duration */}
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-3">
-                    Course Duration (minutes per session)
+                    Course Duration (hours per session)
                   </label>
                   <div className="relative">
                     <Clock className="absolute left-4 top-3.5 w-5 h-5 text-amber-500 pointer-events-none" />
@@ -334,14 +359,14 @@ export function CreateCourseForm() {
                       name="courseDuration"
                       value={formData.courseDuration}
                       onChange={handleInputChange}
-                      min="30"
-                      max="240"
+                      min="1"
+                      max="10"
                       step="15"
                       className="w-full h-12 text-base pl-12 pr-4 border-2 border-slate-200 rounded-md focus:border-amber-500 focus:ring-amber-500/10 transition-all focus:outline-none"
                     />
                   </div>
                   <p className="text-xs text-slate-500 mt-2">
-                    How long is each class session? (30-240 minutes)
+                    How long is each class session? (1-6 hours)
                   </p>
                 </div>
 
@@ -370,7 +395,7 @@ export function CreateCourseForm() {
                 {/* Lecturer Selection */}
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-3">
-                    Assign Lecturer (Optional)
+                    Assign Lecturer (Course Coordinator)
                   </label>
                   <div className="relative">
                     <Users className="absolute left-4 top-3.5 w-5 h-5 text-amber-500 pointer-events-none z-10" />
@@ -381,10 +406,14 @@ export function CreateCourseForm() {
                       disabled={loadingLecturers}
                       className="w-full h-12 text-base pl-12 pr-4 border-2 border-slate-200 rounded-md focus:border-amber-500 focus:ring-amber-500/10 transition-all focus:outline-none appearance-none bg-white"
                     >
-                      <option value="">Select a lecturer (optional)</option>
+                      <option value="">Select a lecturer</option>
                       {lecturers.map((lecturer) => (
-                        <option key={lecturer.id} value={lecturer.id}>
-                          {lecturer.firstName} {lecturer.lastName}
+                        <option
+                          key={lecturer.LecturerId}
+                          value={lecturer.LecturerId}
+                        >
+                          {lecturer.LecturerFirstName}{" "}
+                          {lecturer.LecturerLastName}
                         </option>
                       ))}
                     </select>
@@ -428,6 +457,7 @@ export function CreateCourseForm() {
                       <option value={300}>300 Level (Year 3)</option>
                       <option value={400}>400 Level (Year 4)</option>
                       <option value={500}>500 Level (Year 5)</option>
+                      <option value={600}>500 Level (Year 6)</option>
                     </select>
                   </div>
                   <p className="text-xs text-slate-500 mt-2">
@@ -444,10 +474,10 @@ export function CreateCourseForm() {
                     <button
                       type="button"
                       onClick={() =>
-                        setFormData((prev) => ({ ...prev, semester: "first" }))
+                        setFormData((prev) => ({ ...prev, semester: "First" }))
                       }
                       className={`h-14 rounded-lg font-semibold transition-all ${
-                        formData.semester === "first"
+                        formData.semester === "First"
                           ? "bg-gradient-to-r from-amber-600 to-orange-500 text-white shadow-lg"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
@@ -457,10 +487,10 @@ export function CreateCourseForm() {
                     <button
                       type="button"
                       onClick={() =>
-                        setFormData((prev) => ({ ...prev, semester: "second" }))
+                        setFormData((prev) => ({ ...prev, semester: "Second" }))
                       }
                       className={`h-14 rounded-lg font-semibold transition-all ${
-                        formData.semester === "second"
+                        formData.semester === "Second"
                           ? "bg-gradient-to-r from-amber-600 to-orange-500 text-white shadow-lg"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}

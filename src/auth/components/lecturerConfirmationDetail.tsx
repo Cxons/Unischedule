@@ -124,7 +124,7 @@ export function LecturerConfirmationDetail() {
       {/* Header */}
       <div className="mb-8 flex items-center gap-4">
         <button
-          onClick={() => navigate("/hod/approve-lecturers")}
+          onClick={() => navigate("/hod/waitinglist/lecturer")}
           className="p-2 hover:bg-white rounded-lg transition-colors"
         >
           <ArrowLeft className="w-6 h-6 text-gray-600" />

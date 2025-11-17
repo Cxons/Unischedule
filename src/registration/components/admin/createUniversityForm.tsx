@@ -21,6 +21,19 @@ interface UniversityFormData {
   uniAddr: string;
   currentSession: string;
 }
+interface University {
+  UniversityID: string;
+  UniversityName: string;
+  UniversityLogo: string | null;
+  UniversityAbbr: string | null;
+  Email: string;
+  Website: string | null;
+  PhoneNumber: string;
+  UniversityAddr: string | null;
+  CurrentSession: string | null;
+  CreatedAt: string | null;
+  UpdatedAt: string | null;
+}
 
 export function CreateUniversityForm() {
   const [formData, setFormData] = useState<UniversityFormData>({
@@ -63,10 +76,15 @@ export function CreateUniversityForm() {
   const createUniversityMutation = useMutation({
     mutationFn: async (data: UniversityFormData) => {
       console.log("the data", data);
-      return apiClient.post(
-        `${api_base_url}/api/v1/registration/admin/university`,
-        data
-      );
+      const res = await apiClient.post<{
+        Message: string;
+        Data: University;
+        StatusCode: number;
+        StatusCodeMessage: string;
+      }>(`${api_base_url}/api/v1/registration/admin/university`, data);
+      localStorage.setItem("universityId", res.Data.UniversityID);
+
+      return res;
     },
     onSuccess: () => {
       toast.success("University created successfully!");

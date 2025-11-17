@@ -17,6 +17,7 @@ export const refreshAccessToken = async () => {
     const response = await fetch(`${api_base_url}/api/v1/auth/accesstoken`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
     });
 
     if (!response.ok) {

@@ -13,6 +13,15 @@ import CreateDepartmentPage from "./pages/hod/createDepartment";
 import ApprovingLecturersPage from "@/auth/pages/approvals/lecturerWaitingListPage";
 import { LecturerConfirmationDetail } from "@/auth/components/lecturerConfirmationDetail";
 import CreateCoursePage from "./pages/hod/createCourse";
+import HodVenuePage from "./pages/hod/CreateVenue";
+import DeanVenuePage from "./pages/dean/createVenue";
+import CourseVenuesPage from "./pages/hod/courseVenues";
+import LecturerLayout from "./layout/lecturer/lecturerLayout";
+import LecturerUnavailabilityPage from "./pages/lecturer/lecturerUnavailability";
+import CohortCoursesPage from "./pages/hod/cohortCourses";
+import CreateTimetablePage from "./pages/admin/createTimetable";
+import ViewTimetablesPage from "./pages/shared/viewTimetable";
+import StudentLayout from "./layout/student/studentlayout";
 
 const regRoutes: RouteObject[] = [
   {
@@ -22,6 +31,14 @@ const regRoutes: RouteObject[] = [
       {
         path: "create/university",
         element: <CreateUniversityPage />,
+      },
+      {
+        path: "create/timetable",
+        element: <CreateTimetablePage />,
+      },
+      {
+        path: "view-timetables",
+        element: <ViewTimetablesPage />,
       },
       {
         path: "waitinglist",
@@ -47,6 +64,10 @@ const regRoutes: RouteObject[] = [
         element: <CreateFacultyPage />,
       },
       {
+        path: "view-timetables",
+        element: <ViewTimetablesPage />,
+      },
+      {
         path: "waitinglist",
         children: [
           {
@@ -59,6 +80,10 @@ const regRoutes: RouteObject[] = [
           },
         ],
       },
+      {
+        path: "create/venue",
+        element: <DeanVenuePage />,
+      },
     ],
   },
   {
@@ -68,6 +93,10 @@ const regRoutes: RouteObject[] = [
       {
         path: "create/department",
         element: <CreateDepartmentPage />,
+      },
+      {
+        path: "view-timetables",
+        element: <ViewTimetablesPage />,
       },
       {
         path: "waitinglist",
@@ -86,7 +115,38 @@ const regRoutes: RouteObject[] = [
         path: "create/course",
         element: <CreateCoursePage />,
       },
+      {
+        path: "create/venue",
+        element: <HodVenuePage />,
+      },
+      {
+        path: "set/coursevenues",
+        element: <CourseVenuesPage />,
+      },
+      {
+        path: "set/cohortcourses",
+        element: <CohortCoursesPage />,
+      },
     ],
+  },
+  {
+    path: "/lecturer",
+    element: <LecturerLayout />,
+    children: [
+      {
+        path: "unavailability",
+        element: <LecturerUnavailabilityPage />,
+      },
+      {
+        path: "view-timetables",
+        element: <ViewTimetablesPage />,
+      },
+    ],
+  },
+  {
+    path: "/student",
+    element: <StudentLayout />,
+    children: [],
   },
 ];
 

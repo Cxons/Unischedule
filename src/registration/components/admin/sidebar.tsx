@@ -35,7 +35,7 @@ export function AdminSidebar() {
     {
       icon: Calendar,
       label: "Create Timetable",
-      href: "/admin/timetable",
+      href: "/admin/create/timetable",
       description: "Generate university schedules",
     },
     {

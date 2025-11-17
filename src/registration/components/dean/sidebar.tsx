@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Plus,
   CheckCircle,
@@ -9,17 +9,26 @@ import {
   LogOut,
   BookOpen,
   Calendar,
+  MapPin,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export function DeanSidebar() {
+  const { pathname } = useLocation();
+
   const menuItems = [
     {
       icon: Plus,
       label: "Create Faculty",
       href: "/dean/create/faculty",
       description: "Setup new faculty",
+    },
+    {
+      icon: MapPin,
+      label: "Create Venue",
+      href: "/dean/create/venue",
+      description: "Setup new venue",
     },
     {
       icon: CheckCircle,
@@ -84,20 +93,18 @@ export function DeanSidebar() {
       <nav className="flex-1 overflow-y-auto p-4 space-y-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
+          const isActive = pathname === item.href;
+
           return (
-            <NavLink
-              key={item.href}
-              to={item.href}
-              className={({ isActive }) =>
-                cn(
-                  "block px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer group",
+            <Link key={item.href} to={item.href}>
+              <div
+                className={cn(
+                  "px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer group",
                   isActive
                     ? "bg-gradient-to-r from-emerald-600 to-emerald-500 shadow-lg shadow-emerald-500/50"
                     : "text-emerald-200 hover:bg-emerald-800/50"
-                )
-              }
-            >
-              {({ isActive }) => (
+                )}
+              >
                 <div className="flex items-center gap-3">
                   <Icon
                     className={cn(
@@ -121,8 +128,8 @@ export function DeanSidebar() {
                     </p>
                   </div>
                 </div>
-              )}
-            </NavLink>
+              </div>
+            </Link>
           );
         })}
       </nav>
